@@ -41,6 +41,10 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
   padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800}
+.titel{display:flex;align-items:center;gap:.35em}
+.titel .kompass{height:2.1em;width:auto;flex:none;transform:rotate(-6deg);filter:drop-shadow(0 4px 6px rgba(120,90,160,.18));transition:transform .3s}
+.titel .kompass:hover{transform:rotate(8deg)}
+@media (prefers-reduced-motion:reduce){.titel .kompass{transition:none}}
 .lede{color:var(--soft);max-width:58ch;margin:.4rem 0 0}
 header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .pybadge{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex:none;width:300px;aspect-ratio:700/306;margin-top:-6px;padding:34px 30px 18px 34px;box-sizing:border-box;text-decoration:none;color:#3d3550;font-size:.78rem;line-height:1.25;
@@ -180,7 +184,7 @@ details.ex p{margin:.5rem 0 0;font-style:italic}
   <header class="top">
     <div>
       <div class="label">Skrivstöd för åk 7–9</div>
-      <h1>Skrivkompassen</h1>
+      <h1 class="titel"><img class="kompass" src="bilder/kompass.webp" alt="" width="288" height="360">Skrivkompassen</h1>
       <p class="lede">Välj vilken text du ska skriva. Du skriver en liten del i taget. Skriv först – rätta sen.</p>
     </div>
     <a class="pybadge" href="https://pypedagogik.se" target="_blank" rel="noopener" title="Skapat av PY Pedagogik">
