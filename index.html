@@ -1,0 +1,872 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Skrivkompassen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Typsnitten ligger på samma server som sidan, så inget hämtas från Google */
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/atkinson-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/atkinson-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Zen Dots";src:url(fonts/zen-dots-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+</style>
+<style>
+/* Layout: typval i grupper överst, sedan ett steg i taget: skrivyta till vänster, stöd till höger (staplas på mobil) */
+:root{
+  --paper:#eef2f1; --sheet:#ffffff; --ink:#1d2b33; --soft:#56676e; --line:#cfd9d8;
+  --accent:#e2a93b; --teal:#2f6f6a; --teal-soft:#dcebe8; --ok:#3c8a4e; --ex:#f6f3e6;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Verdana",system-ui,sans-serif;
+  --fs:18px; --lh:1.7;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#141b1e; --sheet:#1d262a; --ink:#e6eeec; --soft:#a3b3b7; --line:#33434a;
+  --accent:#f0bc55; --teal:#7cc3bb; --teal-soft:#20393a; --ok:#6cc183; --ex:#2a2a22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141b1e; --sheet:#1d262a; --ink:#e6eeec; --soft:#a3b3b7; --line:#33434a;
+  --accent:#f0bc55; --teal:#7cc3bb; --teal-soft:#20393a; --ok:#6cc183; --ex:#2a2a22; color-scheme:dark}
+/* Färgtoning för läsning (ljust läge) */
+:root[data-tint="bla"]{--paper:#dce8f2; --sheet:#ecf3fa}
+:root[data-tint="gul"]{--paper:#efe9d2; --sheet:#faf6e6}
+@media (prefers-color-scheme: dark){
+  :root[data-tint="bla"]:not([data-theme="light"]){--paper:#121a22; --sheet:#1a2531}
+  :root[data-tint="gul"]:not([data-theme="light"]){--paper:#1b1913; --sheet:#25231b}}
+:root[data-theme="dark"][data-tint="bla"]{--paper:#121a22; --sheet:#1a2531}
+:root[data-theme="dark"][data-tint="gul"]{--paper:#1b1913; --sheet:#25231b}
+:root[data-size="2"]{--fs:20px} :root[data-size="3"]{--fs:23px}
+:root[data-air="1"]{--lh:2.05}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:var(--fs);line-height:var(--lh);letter-spacing:.01em}
+.wrap{max-width:1080px;margin:0 auto;padding-block:24px 60px;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800}
+.lede{color:var(--soft);max-width:58ch;margin:.4rem 0 0}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.pybadge{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;flex:none;width:300px;aspect-ratio:700/306;margin-top:-6px;padding:34px 30px 18px 34px;box-sizing:border-box;text-decoration:none;color:#3d3550;font-size:.78rem;line-height:1.25;
+  background:url(bilder/moln.webp) center/contain no-repeat;filter:drop-shadow(0 8px 10px rgba(120,90,160,.18));transition:transform .2s}
+.pybadge span{text-shadow:0 0 6px #fff,0 0 3px #fff}
+.pybadge b{color:var(--ink);font-family:"Zen Dots",var(--display);font-weight:400;font-size:.95rem;letter-spacing:.01em}
+.pybadge img{width:60px;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.pybadge:hover{transform:translateY(-3px) rotate(-1deg)}
+.about{display:flex;gap:18px;align-items:flex-start;margin-top:40px;padding:20px;background:var(--sheet);border:1px solid var(--line);border-radius:16px;font-size:.92em}
+.about h2{font-size:1.25rem;margin-bottom:.4rem}
+.about p{margin:.4rem 0;color:var(--soft);max-width:70ch}
+.about a{color:var(--teal)}
+.about .me{width:104px;height:auto;flex:none;align-self:center;margin:0 0 0 -34px;transform:rotate(-4deg);filter:drop-shadow(5px 5px 0 #3f5a2a) drop-shadow(0 10px 14px rgba(0,0,0,.22));transition:transform .2s}
+.about .me:hover{transform:rotate(-1deg) translateY(-3px)}
+.about .logo{width:72px;height:auto;flex:none;margin-left:auto;align-self:center}
+@media (max-width:640px){header.top{flex-direction:column-reverse}.pybadge{width:250px}.pybadge img{width:48px}.about{flex-direction:column}.about .me{align-self:flex-start;margin:-38px 0 0}.about .logo{display:none}}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--soft)}
+button,select{font:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* inställningar */
+.settings{margin-top:16px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.settings summary{cursor:pointer;font-weight:700}
+.setrow{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:10px}
+.seg{display:flex;flex-direction:column;gap:4px}
+.seg .opts{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:5px 11px;font-size:.88em}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--teal-soft);font-weight:700}
+
+/* typval */
+.groups{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:8px}
+.type{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 14px;border:2px solid var(--line);
+  background:var(--sheet);border-radius:10px;transition:border-color .15s}
+.type:hover{border-color:var(--teal)}
+.type[aria-pressed="true"]{border-color:var(--ink);box-shadow:4px 4px 0 var(--accent)}
+.type b{font-family:var(--display);font-size:1.05em;line-height:1.25}
+.type small{color:var(--soft);font-size:.8em;line-height:1.35}
+.type .tag{font-size:.68em;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);font-weight:700}
+
+/* bildstöd */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:.35em;flex:none}
+.ic.num{display:inline-grid;place-items:center;border:1.8px solid currentColor;border-radius:50%;font-size:.72em;font-weight:800;width:1.5em;height:1.5em;vertical-align:.05em}
+.type.haspic{flex-direction:row;align-items:center;gap:10px;padding:12px 10px}
+.types:has(.haspic){grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.type>span{display:flex;flex-direction:column;gap:2px}
+.ic.big{width:34px;height:34px;padding:7px;margin:0;border-radius:12px;background:var(--teal-soft);color:var(--teal);stroke-width:1.6;box-sizing:content-box}
+.phead{display:flex;align-items:center;gap:12px}
+.pbadge{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--teal-soft);color:var(--teal);flex:none}
+.pbadge .ic{width:34px;height:34px;margin:0;stroke-width:1.6}
+.pbadge .ic.num{width:34px;height:34px;font-size:1.1rem}
+.step .n .ic{width:1em;height:1em}
+.label .ic{width:1.5em;height:1.5em;color:var(--teal);vertical-align:-.45em}
+.ex summary .ic{color:var(--teal)}
+.plan label .ic{color:var(--teal);width:1.3em;height:1.3em}
+/* stegrad */
+.steps{display:flex;gap:6px;margin:28px 0 14px;overflow-x:auto;padding-bottom:4px}
+.step{flex:1 0 auto;min-width:86px;border:0;background:transparent;color:var(--soft);text-align:left;padding:0 0 8px;
+  border-bottom:6px solid var(--line);font-size:.8em;line-height:1.3}
+.step .n{display:block;font-family:var(--display);font-weight:800;font-size:1.05rem}
+.step.done{border-bottom-color:var(--teal);color:var(--ink)}
+.step.cur{border-bottom-color:var(--accent);color:var(--ink);font-weight:700}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid.focus{grid-template-columns:minmax(0,1fr)}
+.grid.focus .help{display:none}
+@media (max-width:780px){.grid{grid-template-columns:1fr}}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px}
+.goal{margin:.3rem 0 .8rem;font-size:1.05em}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:var(--sheet);border-radius:8px;padding:5px 10px;font-size:.82em}
+.mini[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal)}
+.qlist{list-style:none;padding:0;margin:.5rem 0 0;display:flex;flex-direction:column;gap:6px}
+.qlist label{display:flex;gap:9px;align-items:flex-start}
+.qlist input{margin-top:.4em;accent-color:var(--teal);width:1.05em;height:1.05em;flex:none}
+.plan-hint{background:var(--teal-soft);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:.92em}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--sheet);border:2px solid var(--line);border-radius:8px;padding:12px}
+textarea{min-height:230px;resize:vertical;line-height:var(--lh);
+  background-image:linear-gradient(transparent calc(var(--lh)*1em - 1px), var(--line) calc(var(--lh)*1em - 1px));
+  background-size:100% calc(var(--lh)*1em);background-attachment:local;background-position:0 12px}
+.meter{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.85em;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.bar i.full{background:var(--ok)}
+.praise{color:var(--ok);font-weight:700;min-height:1.4em;font-size:.9em;margin-top:4px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:var(--sheet);padding:10px 16px;border-radius:8px;font-weight:700}
+.btn.primary{background:var(--ink);color:var(--sheet)}
+.btn.ghost{border-color:var(--line);font-weight:400}
+.btn:disabled{opacity:.35;cursor:default}
+
+.help{display:flex;flex-direction:column;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--teal);background:var(--teal-soft);border-radius:999px;padding:5px 11px;font-size:.85em;text-align:left;line-height:1.35}
+.chip:hover{background:var(--teal);color:var(--sheet)}
+.chip.word{border-style:dashed;background:transparent}
+.hint{font-size:.8em;color:var(--soft);margin:.4rem 0 0}
+.integ{margin-top:16px;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:14px 20px;font-size:.92em}
+.integ summary{cursor:pointer;font-weight:700}
+.integ h3{font-size:1.02rem;margin:1.1rem 0 .3rem}
+.integ p,.integ li{color:var(--soft);max-width:70ch;margin:.3rem 0}
+.integ ul{padding-left:1.2em;margin:.3rem 0}
+.integ a,.privacy a{color:var(--teal)}
+details.ex{background:var(--ex);border-radius:10px;padding:10px 14px}
+details.ex summary{cursor:pointer;font-weight:700}
+details.ex p{margin:.5rem 0 0;font-style:italic}
+.sprint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.clock{font-family:var(--display);font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums;min-width:4ch}
+.clock.run{color:var(--teal)}
+.plan{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.plan label{display:block;font-weight:700;margin-bottom:3px}
+.plan small{display:block;color:var(--soft);font-weight:400;font-size:.82em}
+
+.out{font-size:1.02em;max-width:66ch}
+.out h3{font-size:1.4rem;margin:1rem 0 .6rem}
+.out p{margin:0 0 1em}
+.out .miss{color:var(--soft);font-style:italic}
+.check{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.check label{display:flex;gap:9px;align-items:flex-start;margin:.35rem 0}
+.check input{margin-top:.4em;accent-color:var(--teal);flex:none}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9em}
+.toast{font-size:.9em;color:var(--ok);min-height:1.2em;margin-top:6px}
+.privacy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:.7rem 0 0;font-size:.82em;color:var(--soft)}
+.privacy b{color:var(--ink)}
+.nav .group{display:flex;gap:8px;flex-wrap:wrap}
+@media print{
+  body{background:#fff;color:#000}
+  header,.about,.integ,.settings,.groups,.steps,.nav,.toast,.check,.topline{display:none!important}
+  #work{display:block!important}.sheet{border:0;padding:0}
+  .out{max-width:none;font-size:12pt}.out .miss{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Skrivstöd för åk 7–9</div>
+      <h1>Skrivkompassen</h1>
+      <p class="lede">Välj vilken text du ska skriva. Du skriver en liten del i taget. Skriv först – rätta sen.</p>
+    </div>
+    <a class="pybadge" href="https://pypedagogik.se" target="_blank" rel="noopener" title="Skapat av PY Pedagogik">
+      <img src="bilder/py-logga.webp" alt="PY Pedagogik" width="83" height="85"><span>Skapat av<br><b>PY Pedagogik</b></span>
+    </a>
+  </header>
+
+  <details class="settings" id="settings">
+    <summary>Läsinställningar</summary>
+    <div class="setrow" id="setrow"></div>
+    <p class="privacy"><span><b>Det du skriver sparas bara på den här datorn.</b> Ingen annan kan se det, inte heller vi. <a href="#integritet" id="integLink">Läs mer om integritet</a></span><button class="mini" id="wipe">Rensa allt på den här datorn</button></p>
+  </details>
+
+  <div class="groups" id="groups"></div>
+
+  <main id="work" hidden>
+    <nav class="steps" id="steps" aria-label="Textens delar"></nav>
+    <div id="stage"></div>
+  </main>
+
+  <footer class="about">
+    <img src="bilder/petra.webp" alt="" width="96" height="99" class="me">
+    <div>
+      <h2>Om Skrivkompassen</h2>
+      <p>Skrivkompassen hjälper eleven att skriva en text en del i taget. Varje steg har en tydlig fråga, exempel, ord som binder ihop texten och en checklista på slutet. Texten kan läsas upp, skrivas ut eller laddas ner till Word. Allt sparas bara på elevens egen dator.</p>
+      <p>Skrivkompassen är skapad av <b>Petra</b>, speciallärare, och ges ut av <b>PY Pedagogik</b>, som gör tydligt, åldersadekvat och lättanpassat material med eleven i centrum. Fler material finns på <a href="https://pypedagogik.se" target="_blank" rel="noopener">pypedagogik.se</a>.</p>
+    </div>
+  </footer>
+
+  <details class="integ" id="integritet">
+    <summary>Integritet – så hanterar Skrivkompassen det du skriver</summary>
+    <h3>Det du skriver stannar på din dator</h3>
+    <p>Dina texter och dina val sparas bara i webbläsaren på den dator du använder. Inget skickas till oss eller till någon annan. Vi kan inte se vad du skriver.</p>
+    <p>Du behöver inget konto. Du skriver inte in ditt namn eller din e-post.</p>
+    <h3>Det här använder sidan inte</h3>
+    <ul>
+      <li>Inga kakor (cookies) för att följa dig.</li>
+      <li>Ingen statistik, inga annonser och inga inbäddade tjänster från andra företag.</li>
+      <li>Typsnitt och bilder ligger på samma server som sidan.</li>
+    </ul>
+    <h3>När texten läses upp</h3>
+    <p>Uppläsningen använder i första hand en röst som finns på datorn. Då lämnar texten inte datorn.</p>
+    <p>I webbläsaren Chrome kan en röst från Google användas om datorn saknar svensk röst. Då skickas texten som läses upp till Google. Vill du undvika det kan du använda Edge eller Safari, eller installera en svensk röst på datorn.</p>
+    <h3>När du sparar eller skriver ut</h3>
+    <p>Filerna för Word och text skapas på din dator och hamnar där. Utskriften går till din egen skrivare.</p>
+    <h3>Webbhotellet</h3>
+    <p>Sidan ligger hos ett svenskt webbhotell med servrar i Sverige. Som alla webbplatser ser webbhotellet datorns IP-adress när sidan laddas. Den används för att sidan ska fungera och vara säker, inte för att se vad du skriver.</p>
+    <h3>Delad dator?</h3>
+    <p>Tryck på <b>Rensa allt på den här datorn</b> under Läsinställningar när du är klar. Då försvinner dina texter och val från datorn. Spara eller skriv ut texten först.</p>
+    <h3>Frågor</h3>
+    <p>Kontakta PY Pedagogik via <a href="https://pypedagogik.se" target="_blank" rel="noopener">pypedagogik.se</a>.</p>
+  </details>
+</div>
+
+<script>
+const GROUPS = [
+  {name:"Berätta och skapa", types:["berattande","dikt","kronika"]},
+  {name:"Beskriva och förklara", types:["beskrivande","forklarande","instruerande"]},
+  {name:"Utreda och argumentera", types:["utredande","argumenterande","recension"]},
+  {name:"Läsa, analysera och tala", types:["sammanfattning","analys","anforande"]}
+];
+
+const TYPES = {
+berattande:{name:"Berättande text",sub:"Novell eller berättelse",
+  bind:["först","sedan","plötsligt","samtidigt","efteråt","till slut","medan","när"],
+  check:["Har jag med en dialog (någon som pratar)?","Har jag beskrivit platsen så man ser den?"],
+  parts:[
+  {t:"Början",goal:"Visa vem huvudpersonen är och var hen är.",w:60,
+   q:["Vad heter huvudpersonen?","Var är hen? Vad ser, hör eller luktar hen?","Vad gör hen just nu?"],
+   s:["Det var en vanlig tisdag när ","Ingen visste att ","Regnet slog mot fönstret när ","Elin hade alltid varit rädd för "],
+   ex:"Det var en vanlig tisdag när Samir hittade nyckeln. Den låg under hans bänk i matsalen. Den var gammal och tung, och det luktade rost om den."},
+  {t:"Problemet",goal:"Något händer. Nu har huvudpersonen ett problem.",w:60,
+   q:["Vad går fel, eller vad blir konstigt?","Vad känner huvudpersonen?"],
+   s:["Plötsligt ","Men då ","Det var då hen märkte att ","Allt förändrades när "],
+   ex:"Plötsligt stod rektorn bakom honom. ”Har du sett en nyckel?” frågade hon. Samir kände hur det blev varmt i ansiktet. Han skakade på huvudet."},
+  {t:"Händelser",goal:"Huvudpersonen försöker lösa problemet. Det blir svårare.",w:100,
+   q:["Vad försöker hen göra?","Vad gör det svårare?","Vem träffar hen? Låt dem prata med varandra."],
+   s:["Först försökte hen ","Det fungerade inte, så ","Samtidigt ","– Vad gör du? frågade "],
+   ex:"Efter skolan gick Samir till källardörren. Nyckeln passade. Men innan han hann öppna hörde han steg i trappan. – Vad gör du här? viskade hans syster."},
+  {t:"Vändpunkten",goal:"Det mest spännande ögonblicket.",w:60,
+   q:["Vad är det mest spännande som händer?","Vilket val gör huvudpersonen?"],
+   s:["Nu fanns det bara en sak kvar att göra. ","Hjärtat bultade när ","I sista sekunden ","Utan att tänka "],
+   ex:"Samir vred om nyckeln. Dörren gled upp. Där inne stod hundratals lådor – och på varje låda stod hans efternamn."},
+  {t:"Slutet",goal:"Hur löses problemet? Vad har hänt med huvudpersonen?",w:50,
+   q:["Hur slutar det?","Har huvudpersonen ändrats eller lärt sig något?","Kan du koppla till början?"],
+   s:["Efteråt ","När allt var över ","Hen tänkte ofta på ","Det var fortfarande tisdag, men "],
+   ex:"Samma kväll lämnade Samir tillbaka nyckeln. Men han behöll ett foto från en av lådorna. Det var fortfarande en vanlig tisdag – nästan."}
+]},
+dikt:{name:"Dikt",sub:"Poetisk text med bilder och känslor",
+  bind:["som","när","ibland","aldrig","alltid","men","och"],
+  check:["Har jag minst en liknelse (som en …)?","Har jag läst dikten högt och lyssnat på rytmen?"],
+  parts:[
+  {t:"Välj ämne",goal:"Bestäm vad dikten handlar om och vilken känsla den ska ha.",w:15,
+   q:["Vilken känsla? (glädje, ilska, längtan, oro …)","Vilken sak, plats eller person hör ihop med känslan?","Skriv 5–10 ord som du kopplar till känslan."],
+   s:["Min dikt handlar om ","Känslan är ","Ord jag tänker på: "],
+   ex:"Min dikt handlar om att vänta. Känslan är oro. Ord: klocka, mobil, tyst, busshållplats, mörkt, ljus."},
+  {t:"Första strofen",goal:"Skriv 2–4 rader. Visa känslan med en bild istället för att säga den.",w:25,
+   q:["Hur ser känslan ut, om den var en sak eller ett väder?","Kan du börja med en liknelse: ”som en …”?"],
+   s:["Som en ","Jag är ","Det känns som ","I mitt bröst "],
+   ex:"Oron sitter som en sten i fickan\nden skramlar varje gång jag går"},
+  {t:"Andra strofen",goal:"Skriv 2–4 rader till. Låt något hända eller ändras.",w:25,
+   q:["Vad händer nu?","Kan du upprepa ett ord eller en rad från första strofen?"],
+   s:["Ibland ","Men när ","Jag väntar ","Klockan "],
+   ex:"Jag väntar på bussen som aldrig kommer\nskärmen lyser – ingen har skrivit"},
+  {t:"Sista strofen",goal:"Avsluta med en rad som läsaren minns.",w:20,
+   q:["Hur vill du att läsaren ska känna sig efteråt?","Kan sista raden överraska?"],
+   s:["Till slut ","Kanske ","Och stenen ","Nu "],
+   ex:"Så tänds strålkastarna i kurvan\noch stenen i fickan blir lätt"}
+]},
+kronika:{name:"Krönika",sub:"Personlig text med en poäng",
+  bind:["egentligen","ärligt talat","kanske","men","därför","precis som","så"],
+  check:["Knyter slutet ihop med början?","Hörs min egen röst i texten?"],
+  parts:[
+  {t:"Personlig början",goal:"Börja med något litet som du har varit med om.",w:60,
+   q:["Vilken händelse fick dig att tänka på ämnet?","Var var du? Vad hände?"],
+   s:["I morse ","Jag stod i kön när ","Har du någon gång ","Min mormor brukar säga att "],
+   ex:"I morse stod jag i kön i skolmatsalen. Killen framför mig fotade sin fiskpinne. Inte för att äta den – för att lägga ut den."},
+  {t:"Det större ämnet",goal:"Visa att händelsen handlar om något fler känner igen.",w:70,
+   q:["Vad säger händelsen om människor eller samhället?","Gäller det fler än dig?"],
+   s:["Det fick mig att tänka på ","Jag är inte ensam om ","Egentligen handlar det om ","Överallt ser man "],
+   ex:"Det fick mig att tänka på hur mycket vi visar upp. Vi delar maten, skorna, solnedgången. Ibland undrar jag om vi hinner uppleva något alls."},
+  {t:"Egna tankar",goal:"Tänk högt. Du får gärna vara rolig eller ironisk.",w:80,
+   q:["Vad tycker du egentligen?","Finns det något lite konstigt eller roligt med det?"],
+   s:["Ärligt talat ","Kanske är det så att ","Föreställ dig ","Det konstiga är att "],
+   ex:"Föreställ dig en värld utan mobilkamera. Då skulle fiskpinnen bara vara en fiskpinne. Lite tråkigt kanske. Men den skulle åtminstone bli uppäten medan den var varm."},
+  {t:"Avslutning",goal:"Gå tillbaka till början och landa i din poäng.",w:50,
+   q:["Hur kan du nämna händelsen från början igen?","Vilken tanke vill du att läsaren tar med sig?"],
+   s:["Så nästa gång ","Fiskpinnen i morse var kanske ","Jag tror att ","Och kanske är det därför "],
+   ex:"Så nästa gång jag får fiskpinnar tänker jag äta dem direkt. Ingen bild. Bara jag, en gaffel och lite remouladsås."}
+]},
+beskrivande:{name:"Beskrivande text",sub:"Beskriver hur något är eller ser ut",
+  bind:["till exempel","dessutom","också","både … och","till skillnad från","liknar"],
+  check:["Har jag förklarat svåra ord?","Har jag en mellanrubrik eller ett stycke för varje del?"],
+  parts:[
+  {t:"Inledning",goal:"Säg vad du ska beskriva och väck intresse.",w:40,
+   q:["Vad ska du beskriva? (ett djur, en plats, en uppfinning …)","Vad är det mest intressanta med det?"],
+   s:["Visste du att ","Den här texten beskriver ","Över hela världen finns ","Ett av de mest ovanliga "],
+   ex:"Visste du att bläckfisken har tre hjärtan? Den här texten beskriver hur bläckfisken ser ut och lever."},
+  {t:"Utseende eller delar",goal:"Beskriv hur det ser ut eller vilka delar det har.",w:70,
+   q:["Hur stort är det? Vilken form och färg?","Vilka delar finns? Vad heter de?"],
+   s:["... är ungefär ","Den har ","Den består av ","Det som syns först är "],
+   ex:"Bläckfisken har en mjuk kropp utan skelett och åtta armar. Varje arm har sugkoppar som känner smak."},
+  {t:"Egenskaper",goal:"Beskriv vad det kan, hur det beter sig eller vad som är typiskt.",w:70,
+   q:["Vad är speciellt?","Vad kan den/det göra?"],
+   s:["Typiskt för ... är ","Den kan ","Till skillnad från ","Dessutom "],
+   ex:"Bläckfisken kan byta färg på under en sekund. Den använder det för att gömma sig och för att visa känslor."},
+  {t:"Var och när",goal:"Berätta var det finns eller när det förekommer.",w:50,
+   q:["Var i världen finns det?","Finns det olika sorter?"],
+   s:["... finns i ","Man kan hitta ","Det finns ungefär ","Vanligast är "],
+   ex:"Bläckfiskar finns i alla världshav. Det finns ungefär 300 arter, från några centimeter till flera meter långa."},
+  {t:"Avslutning",goal:"Sammanfatta det viktigaste i 2–3 meningar.",w:35,
+   q:["Vilka två saker ska läsaren komma ihåg?"],
+   s:["Sammanfattningsvis ","Det viktigaste att veta är ","Alltså "],
+   ex:"Sammanfattningsvis är bläckfisken ett djur som kan gömma sig, byta färg och tänka smart – med tre hjärtan."}
+]},
+forklarande:{name:"Förklarande text",sub:"Förklarar varför eller hur något händer",
+  bind:["eftersom","därför","det beror på","det leder till","om … så","när … då","alltså","till följd av"],
+  check:["Har jag använt orsaksord som eftersom och därför?","Kommer stegen i rätt ordning?"],
+  parts:[
+  {t:"Vad ska förklaras?",goal:"Beskriv kort det du ska förklara och ställ en fråga.",w:40,
+   q:["Vilket fenomen? (t.ex. åska, inflation, varför vi sover)","Vilken fråga ska texten svara på?"],
+   s:["Har du undrat varför ","Den här texten förklarar ","Varje år ","Många tror att "],
+   ex:"Har du undrat varför löven blir gula på hösten? Den här texten förklarar vad som händer i trädet."},
+  {t:"Orsaker",goal:"Förklara varför det händer.",w:70,
+   q:["Vad är orsaken?","Finns det fler än en orsak?"],
+   s:["Det beror på att ","Orsaken är ","Eftersom ","En annan orsak är "],
+   ex:"Det beror på att dagarna blir kortare. Eftersom det blir mindre ljus slutar trädet att tillverka det gröna ämnet klorofyll."},
+  {t:"Så går det till",goal:"Förklara steg för steg hur det händer.",w:80,
+   q:["Vad händer först, sedan, sist?","Vilka fackord behöver du förklara?"],
+   s:["Först ","Sedan ","När ... då ","Det fungerar så att "],
+   ex:"Först bryts klorofyllet ner. Då syns de gula färgämnen som hela tiden funnits i bladet. Sedan bildas en kork mellan blad och gren, och bladet lossnar."},
+  {t:"Följder",goal:"Berätta vad det leder till.",w:60,
+   q:["Vad blir följden?","Påverkar det människor, djur eller natur?"],
+   s:["Det leder till att ","Följden blir ","Därför ","Det betyder att "],
+   ex:"Det leder till att trädet sparar vatten och energi under vintern. Löven på marken blir dessutom näring för jorden."},
+  {t:"Avslutning",goal:"Svara kort på frågan från början.",w:35,
+   q:["Vad är svaret på din fråga, i en eller två meningar?"],
+   s:["Alltså ","Sammanfattningsvis ","Svaret på frågan är att "],
+   ex:"Alltså blir löven gula för att trädet slutar göra klorofyll när ljuset minskar."}
+]},
+instruerande:{name:"Instruerande text",sub:"Instruktion, recept eller manual",
+  bind:["först","sedan","därefter","när … är klart","till sist","se till att","var försiktig"],
+  check:["Kan någon som aldrig gjort det följa stegen?","Börjar varje steg med ett verb (gör-ord)?"],
+  parts:[
+  {t:"Vad ska man göra?",goal:"Säg vad instruktionen hjälper till med.",w:30,
+   q:["Vad är målet?","Hur lång tid tar det, och hur svårt är det?"],
+   s:["Så här gör du ","Den här instruktionen visar hur man ","Det tar ungefär "],
+   ex:"Så här gör du en enkel smoothie. Det tar ungefär fem minuter."},
+  {t:"Det här behöver du",goal:"Gör en lista över material eller ingredienser.",w:30,
+   q:["Vad behövs?","Hur mycket av varje sak?"],
+   s:["Du behöver: ","– ","Ha också redo "],
+   ex:"Du behöver:\n– 1 banan\n– 2 dl frysta bär\n– 2 dl mjölk eller havredryck\n– en mixer"},
+  {t:"Steg för steg",goal:"Skriv stegen i rätt ordning. Ett steg per rad.",w:80,
+   q:["Vad gör man först?","Börjar varje steg med ett verb? (Skala, Häll, Tryck …)"],
+   s:["1. ","Först ","Sedan ","När ... är klart "],
+   ex:"1. Skala bananen och dela den i bitar.\n2. Lägg banan och bär i mixern.\n3. Häll i mjölken.\n4. Mixa i 30 sekunder."},
+  {t:"Tips och varningar",goal:"Hjälp läsaren att undvika misstag.",w:40,
+   q:["Vad kan gå fel?","Finns det något man ska vara försiktig med?"],
+   s:["Tips: ","Var försiktig med ","Om ... kan du ","Se till att "],
+   ex:"Tips: Om smoothien blir för tjock kan du hälla i lite mer mjölk. Var försiktig – ta aldrig ner handen i mixern."},
+  {t:"Resultat",goal:"Beskriv hur det ska bli när man är klar.",w:25,
+   q:["Hur vet man att det blev rätt?"],
+   s:["Nu är ","Till sist ","Det ska bli "],
+   ex:"Nu är smoothien klar. Den ska vara slät och kall. Häll upp i ett glas och drick direkt."}
+]},
+utredande:{name:"Utredande text",sub:"Undersöker en fråga från flera håll",
+  bind:["å ena sidan","å andra sidan","enligt","däremot","jämfört med","sammantaget","det tyder på"],
+  check:["Har jag skrivit vilka källor jag använt?","Har jag med minst två perspektiv?"],
+  parts:[
+  {t:"Inledning",goal:"Presentera ämnet och skriv din frågeställning.",w:50,
+   q:["Vilket ämne?","Vilken fråga ska du svara på?"],
+   s:["I den här texten undersöker jag ","Frågan är ","Under de senaste åren har ","Syftet med texten är att "],
+   ex:"Många unga använder mobilen flera timmar om dagen. I den här texten undersöker jag frågan: Bör mobiler vara förbjudna i skolan?"},
+  {t:"Bakgrund",goal:"Ge läsaren den kunskap som behövs.",w:70,
+   q:["Vad behöver läsaren veta först?","Finns det ord eller fakta att förklara?"],
+   s:["För att förstå frågan behöver man veta att ","Enligt ","Ordet ... betyder ","Tidigare "],
+   ex:"Enligt en undersökning har nästan alla elever i högstadiet en egen mobil. Flera skolor har redan infört regler om att lämna in mobilen."},
+  {t:"Perspektiv 1",goal:"Beskriv ett sätt att se på frågan.",w:80,
+   q:["Vem tycker så?","Vilka skäl eller fakta har de?"],
+   s:["Ur ett ... perspektiv ","Vissa menar att ","Det som talar för detta är ","Ett exempel är "],
+   ex:"Ur lärarnas perspektiv kan ett förbud ge mer arbetsro. Det som talar för detta är att många upplever att mobilen stör koncentrationen."},
+  {t:"Perspektiv 2",goal:"Beskriv ett annat sätt att se på frågan.",w:80,
+   q:["Hur ser andra på frågan?","Vad skiljer sig från perspektiv 1?"],
+   s:["Å andra sidan ","Andra menar istället att ","Ur elevernas perspektiv ","Det som talar emot är "],
+   ex:"Å andra sidan menar en del elever att mobilen är ett hjälpmedel. Den kan användas för uppläsning, ordlistor och för att kontakta föräldrar."},
+  {t:"Jämförelse",goal:"Jämför perspektiven. Vad väger tyngst?",w:60,
+   q:["Vad har perspektiven gemensamt?","Vilka källor är mest pålitliga?"],
+   s:["Om man jämför ","Båda sidor ","Det som väger tyngst är ","En svaghet är att "],
+   ex:"Om man jämför perspektiven vill båda att eleverna ska lära sig så bra som möjligt. Skillnaden är om mobilen ses som ett hinder eller ett verktyg."},
+  {t:"Slutsats",goal:"Svara på din frågeställning.",w:50,
+   q:["Vad blev svaret?","Är något fortfarande oklart?"],
+   s:["Min slutsats är att ","Sammantaget visar utredningen att ","Det som återstår är "],
+   ex:"Min slutsats är att tydliga regler är bättre än ett totalförbud, eftersom vissa elever behöver mobilen som hjälpmedel."}
+]},
+argumenterande:{name:"Argumenterande text",sub:"Debattartikel eller insändare",
+  bind:["för det första","för det andra","dessutom","eftersom","därför","visserligen … men","slutligen"],
+  check:["Står min åsikt (tes) tydligt i början och slutet?","Har jag stött argumenten med exempel eller fakta?"],
+  parts:[
+  {t:"Inledning och tes",goal:"Väck intresse och säg tydligt vad du tycker.",w:50,
+   q:["Vad handlar frågan om?","Vad tycker du? Skriv det i en enda mening."],
+   s:["Jag anser att ","Många tycker att ... men jag ","Varje dag ","Det är dags att "],
+   ex:"Varje dag kastas mat i skolans matsal. Jag anser att alla skolor ska väga matsvinnet och visa siffrorna för eleverna."},
+  {t:"Argument 1",goal:"Ditt starkaste argument med ett exempel.",w:70,
+   q:["Varför tycker du så?","Vilket exempel, siffra eller egen erfarenhet visar det?"],
+   s:["För det första ","Ett tydligt exempel är ","Enligt ","Det visar att "],
+   ex:"För det första sparar det pengar. På en skola i Göteborg minskade svinnet med en tredjedel när eleverna fick se hur mycket som slängdes."},
+  {t:"Argument 2",goal:"Ett annat skäl som stöder din åsikt.",w:70,
+   q:["Finns ett skäl som handlar om något annat?","Vad händer om man gör som du säger?"],
+   s:["För det andra ","Dessutom ","Om vi ","Det skulle leda till att "],
+   ex:"För det andra är det bra för klimatet. Maten som slängs har ju redan odlats, transporterats och lagats."},
+  {t:"Motargument",goal:"Visa vad andra tycker – och svara på det.",w:60,
+   q:["Vad skulle någon som inte håller med säga?","Varför tycker du ändå som du gör?"],
+   s:["Visserligen ","Vissa menar att ","Det kan stämma att ... men ","Trots det "],
+   ex:"Visserligen tycker vissa att det känns som kontroll. Men ingen behöver skämmas – det är skolans totala svinn som vägs, inte varje elevs."},
+  {t:"Avslutning",goal:"Upprepa din åsikt och uppmana läsaren.",w:45,
+   q:["Hur kan du säga din åsikt igen med andra ord?","Vad vill du att läsaren ska göra?"],
+   s:["Därför ","Sammanfattningsvis ","Jag uppmanar ","Låt oss "],
+   ex:"Därför uppmanar jag alla rektorer: Ställ fram en våg i matsalen redan nästa vecka."}
+]},
+recension:{name:"Recension",sub:"Av bok, film, spel eller musik",
+  bind:["dessutom","däremot","tyvärr","framför allt","å andra sidan","därför"],
+  check:["Har jag undvikit att avslöja slutet?","Har jag förklarat varför jag tycker som jag gör?"],
+  parts:[
+  {t:"Presentation",goal:"Berätta vad du recenserar.",w:40,
+   q:["Vad heter verket? Vem har gjort det?","Vilken genre är det?"],
+   s:["Boken ... är skriven av ","Filmen ... hade premiär ","Spelet ... är ett ","Jag har läst/sett/spelat "],
+   ex:"Spelet Skuggskogen är ett äventyrsspel från en liten svensk spelstudio. Jag har spelat det i två veckor."},
+  {t:"Handling",goal:"Berätta kort vad det handlar om. Avslöja inte slutet!",w:60,
+   q:["Vem är huvudpersonen?","Vad är problemet eller uppdraget?"],
+   s:["Det handlar om ","Huvudpersonen ","Allt börjar när ","Utan att avslöja för mycket "],
+   ex:"Det handlar om Vide som vaknar ensam i en skog där träden flyttar sig om natten. Uppdraget är att hitta hem innan skogen stänger sig."},
+  {t:"Det som är bra",goal:"Vad fungerar? Ge ett exempel.",w:60,
+   q:["Vad gillade du mest?","Vilken scen, person eller detalj visar det?"],
+   s:["Det bästa är ","Särskilt bra är ","Ett exempel är när ","Det fick mig att känna "],
+   ex:"Det bästa är musiken. Ett exempel är när det blir natt och musiken långsamt blir mörkare. Det fick mig att känna mig riktigt ensam."},
+  {t:"Det som kunde vara bättre",goal:"Vad fungerar sämre? Förklara varför.",w:50,
+   q:["Var något tråkigt, svårt eller förvirrande?","Hur kunde det ha blivit bättre?"],
+   s:["Tyvärr ","Det som drar ner är ","Jag hade önskat att ","Det enda jag saknar är "],
+   ex:"Tyvärr är vissa uppdrag för lika varandra. Jag hade önskat fler olika sorters pussel."},
+  {t:"Betyg",goal:"Ge ett betyg och säg vem du rekommenderar det till.",w:35,
+   q:["Vilket betyg ger du, och varför?","Vem passar det för?"],
+   s:["Jag ger ... av 5 eftersom ","Jag rekommenderar den till ","Om du gillar ... kommer du att "],
+   ex:"Jag ger Skuggskogen 4 av 5. Jag rekommenderar det till alla som gillar lugna, lite läskiga spel."}
+]},
+sammanfattning:{name:"Sammanfattning",sub:"Referat av en text du har läst",
+  bind:["texten handlar om","författaren menar att","enligt texten","vidare","slutligen"],
+  check:["Har jag skrivit med egna ord?","Har jag låtit bli att skriva vad jag själv tycker?"],
+  parts:[
+  {t:"Om texten",goal:"Skriv vilken text det är och vem som skrivit den.",w:30,
+   q:["Vad heter texten?","Vem har skrivit den, och var/när publicerades den?"],
+   s:["Texten ... är skriven av ","I artikeln ... från ","Författaren ... skriver om "],
+   ex:"Artikeln ”Sömnbrist bland unga” är skriven av Lena Berg och publicerades på en nyhetssajt i mars."},
+  {t:"Huvudbudskap",goal:"Vad är det viktigaste texten vill säga? En eller två meningar.",w:30,
+   q:["Om du bara fick säga en sak om texten – vad?"],
+   s:["Texten handlar om ","Författarens huvudpoäng är att ","Det viktigaste är att "],
+   ex:"Texten handlar om att många tonåringar sover för lite och att det påverkar hur de mår och lär sig."},
+  {t:"Viktigaste innehållet",goal:"Ta med 2–4 viktiga saker från texten. Använd egna ord.",w:80,
+   q:["Vilka fakta eller exempel är viktigast?","Vad kan du hoppa över?"],
+   s:["Enligt texten ","Författaren menar att ","Vidare ","Ett exempel som tas upp är "],
+   ex:"Enligt texten behöver tonåringar 8–10 timmars sömn. Författaren menar att mobilens ljus gör det svårare att somna. Vidare tas det upp att sömnbrist kan ge sämre minne."},
+  {t:"Avslutning",goal:"Skriv hur texten slutar eller vad den kommer fram till.",w:30,
+   q:["Vad är textens slutsats eller råd?"],
+   s:["Slutligen ","Texten avslutas med ","Författaren kommer fram till att "],
+   ex:"Slutligen ger författaren rådet att lägga undan mobilen en timme innan man ska sova."}
+]},
+analys:{name:"Textanalys",sub:"Analys av en bok, novell eller film",
+  bind:["till exempel","det visar att","jag tolkar det som","eftersom","på samma sätt","däremot"],
+  check:["Har jag gett exempel från texten?","Har jag förklarat vad exemplen visar?"],
+  parts:[
+  {t:"Presentation",goal:"Skriv vilken text du analyserar.",w:35,
+   q:["Titel, författare och år?","Vilken genre?"],
+   s:["Novellen ... är skriven av ","Jag har analyserat ","Boken ... kom ut "],
+   ex:"Jag har analyserat novellen ”Isen” som är skriven av Maja Holm. Det är en realistisk berättelse."},
+  {t:"Kort om handlingen",goal:"Berätta handlingen kort, i 3–4 meningar.",w:50,
+   q:["Vem? Var? Vad händer?"],
+   s:["Den handlar om ","I början ","Sedan ","I slutet "],
+   ex:"Den handlar om Leo som går ut på isen fast han inte får. Isen spricker och hans bror räddar honom. I slutet pratar bröderna för första gången på länge."},
+  {t:"Personer och miljö",goal:"Beskriv huvudpersonen och platsen. Ge exempel.",w:70,
+   q:["Hur är huvudpersonen? Hur vet du det?","Hur beskrivs miljön, och vilken stämning ger den?"],
+   s:["Huvudpersonen är ","Det märks när ","Miljön beskrivs som ","Det skapar en känsla av "],
+   ex:"Leo är envis och ensam. Det märks när han säger ”jag klarar mig själv”. Miljön är kall och tyst, vilket skapar en känsla av att han är ensam i världen."},
+  {t:"Tema och budskap",goal:"Vad handlar texten om på djupet?",w:70,
+   q:["Vilket tema? (vänskap, ensamhet, att växa upp …)","Vad vill författaren säga?"],
+   s:["Ett tema i texten är ","Jag tolkar det som att ","Budskapet kan vara att ","Det visar att "],
+   ex:"Ett tema i texten är syskonkärlek. Jag tolkar isen som en bild för relationen mellan bröderna – den är kall och skör men kan brytas."},
+  {t:"Språk och berättarteknik",goal:"Hur är texten skriven?",w:60,
+   q:["Vem berättar? (jag-berättare eller han/hon-berättare)","Finns bildspråk, dialog eller tillbakablickar?"],
+   s:["Texten berättas av ","Författaren använder ","Ett exempel på bildspråk är ","Det gör att läsaren "],
+   ex:"Texten berättas av en han-berättare som följer Leo. Författaren använder korta meningar när isen spricker, vilket gör att läsaren känner stressen."},
+  {t:"Egen tolkning",goal:"Vad tycker du, och vad kopplar du texten till?",w:50,
+   q:["Påminner texten om något i ditt liv, i samhället eller i en annan text?"],
+   s:["Jag tycker att ","Texten påminner mig om ","Den får mig att tänka på ","Den är viktig eftersom "],
+   ex:"Texten får mig att tänka på hur svårt det kan vara att be om hjälp. Den påminner mig om när jag och min syster var osams."}
+]},
+anforande:{name:"Muntligt anförande",sub:"Manus till en presentation eller ett tal",
+  bind:["först ska jag","nu går jag vidare till","det betyder att","till sist","tack för att ni lyssnade"],
+  check:["Har jag läst manuset högt och tagit tid?","Är meningarna korta och lätta att säga?"],
+  parts:[
+  {t:"Hälsa och inled",goal:"Hälsa, säg vad du ska prata om och väck intresse.",w:45,
+   q:["Hur kan du fånga lyssnarnas intresse? (en fråga, en siffra, en kort berättelse)","Vad ska du ta upp?"],
+   s:["Hej allihop! Idag ska jag prata om ","Räck upp handen om ni ","Visste ni att ","Först ska jag ... sedan ... och till sist "],
+   ex:"Hej allihop! Räck upp handen om ni har en gammal mobil hemma i en låda. Idag ska jag prata om varför vi borde lämna in dem."},
+  {t:"Punkt 1",goal:"Din första punkt. Korta meningar.",w:60,
+   q:["Vad är det första lyssnarna ska förstå?","Har du en bild eller ett exempel?"],
+   s:["Först ska jag berätta om ","Det första är ","Som ni ser på bilden "],
+   ex:"Först ska jag berätta vad som finns i en mobil. Där finns guld, silver och koppar. Små mängder – men många mobiler blir mycket."},
+  {t:"Punkt 2",goal:"Din andra punkt.",w:60,
+   q:["Vad är nästa viktiga sak?"],
+   s:["Nu går jag vidare till ","Det andra är ","Det betyder att "],
+   ex:"Nu går jag vidare till miljön. Om vi återvinner metallerna behöver man inte gräva upp lika mycket ur marken."},
+  {t:"Punkt 3",goal:"Din tredje punkt.",w:60,
+   q:["Finns det något lyssnarna kan göra?"],
+   s:["Den sista punkten är ","Det ni kan göra är ","Ett tips är "],
+   ex:"Den sista punkten är vad ni kan göra. Ta med den gamla mobilen till en återvinningsstation eller lämna den i en butik."},
+  {t:"Avsluta",goal:"Sammanfatta kort och tacka.",w:35,
+   q:["Vad ska lyssnarna komma ihåg?","Vill du ställa en fråga till publiken?"],
+   s:["Sammanfattningsvis ","Det viktigaste att komma ihåg är ","Tack för att ni lyssnade! Har ni några frågor?"],
+   ex:"Det viktigaste att komma ihåg är att en gammal mobil i en låda gör ingen nytta. Tack för att ni lyssnade! Har ni några frågor?"}
+]}
+};
+
+/* bildstöd: egna enkla ikoner (24x24, linjer) */
+const IC = {
+ bok:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3"/><path d="M8 7h7M8 10.5h5"/>',
+ fjader:'<path d="M20 4C11 4 6 10 6 17v3"/><path d="M20 4c0 8-5 13-12 13"/><path d="M9 14l5-5"/>',
+ kopp:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/>',
+ oga:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ lampa:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ lista:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+ lupp:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>',
+ megafon:'<path d="M3 10v4h3l8 5V5L6 10z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
+ stjarna:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ kort:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+ glas:'<circle cx="6.5" cy="15" r="3.5"/><circle cx="17.5" cy="15" r="3.5"/><path d="M10 15h4M3 15l2-8h2M21 15l-2-8h-2"/>',
+ mikrofon:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+ start:'<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+ vinka:'<path d="M7 12V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 11V8.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.6L7 13"/>',
+ blixt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ vag:'<path d="M5 20c0-6 14-4 14-10 0-3-3-5-6-5"/><path d="M10 3l3 2-3 2"/><circle cx="5" cy="20" r="1.5"/>',
+ utrop:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',
+ flagga:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+ tanke:'<path d="M7 15a5 5 0 1 1 3-9 5 5 0 0 1 9 3 4 4 0 0 1-3 6z"/><circle cx="7" cy="19" r="1.4"/><circle cx="4" cy="21.5" r=".8"/>',
+ jord:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ etikett:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
+ plats:'<path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ fraga:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5M12 17v.5"/>',
+ orsak:'<circle cx="17" cy="12" r="4"/><path d="M2 12h9M8 8l4 4-4 4"/>',
+ kugge:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ foljd:'<circle cx="7" cy="12" r="4"/><path d="M13 12h9M18 8l4 4-4 4"/>',
+ vaska:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>',
+ varning:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+ klar:'<circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+ klocka:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+ vag2:'<path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/>',
+ tummeupp:'<path d="M7 11v10H3V11zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.5 21H7"/>',
+ tummener:'<path d="M7 13V3H3v10zM7 13l4 8a2 2 0 0 0 3-2l-1-5h6a2 2 0 0 0 2-2.4l-1.5-7A2 2 0 0 0 17.5 3H7"/>',
+ verktyg:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"/>',
+ mal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+ nyckel:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>',
+ personer:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/>',
+ prat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ penna:'<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.5 6.5l4 4"/>',
+ lank:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ ora:'<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6"/><path d="M10 9a2 2 0 0 1 4 0"/>',
+ hogtalare:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>',
+ siffra:'<circle cx="12" cy="12" r="9"/>'
+};
+const TYPE_IC = {berattande:"bok",dikt:"fjader",kronika:"kopp",beskrivande:"oga",forklarande:"lampa",instruerande:"lista",
+  utredande:"lupp",argumenterande:"megafon",recension:"stjarna",sammanfattning:"kort",analys:"glas",anforande:"mikrofon"};
+const PART_IC = [
+  [/hälsa/i,"vinka"],[/motargument/i,"tummener"],[/kunde vara bättre/i,"verktyg"],[/argument|det som är bra/i,"tummeupp"],
+  [/tes/i,"megafon"],[/början|inledning|välj ämne|presentation/i,"start"],[/problem/i,"blixt"],[/händelser/i,"vag"],[/så går det till/i,"kugge"],
+  [/vändpunkt/i,"utrop"],[/slut|avslut|avsluta/i,"flagga"],[/strof/i,"fjader"],[/tankar|tolkning/i,"tanke"],[/större ämnet/i,"jord"],
+  [/utseende/i,"oga"],[/egenskaper/i,"etikett"],[/var och när|miljö/i,"plats"],[/vad ska förklaras/i,"fraga"],[/orsak/i,"orsak"],
+  [/följd/i,"foljd"],[/vad ska man göra|steg för steg/i,"lista"],[/behöver du/i,"vaska"],[/tips|varning/i,"varning"],
+  [/resultat|slutsats/i,"klar"],[/bakgrund/i,"klocka"],[/perspektiv/i,"glas"],[/jämförelse/i,"vag2"],[/handling/i,"bok"],
+  [/betyg/i,"stjarna"],[/om texten/i,"kort"],[/budskap|tema/i,"mal"],[/viktigaste/i,"nyckel"],[/personer/i,"personer"],
+  [/språk/i,"prat"]
+];
+const pics = () => state.set.pics==="1";
+const svg = (k,cls="ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.siffra}</svg>`;
+const partIc = (p,i) => { const m=PART_IC.find(([re])=>re.test(p.t)); if(m) return svg(m[1],"ic"); return `<span class="ic num">${i+1}</span>`; };
+const pic = (k,cls) => pics() ? svg(k,cls) : "";
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+let state = {type:null, step:0, texts:{}, set:{size:"1",tint:"std",air:"0",len:"1",focus:false}};
+function load(){ try{ const d=JSON.parse((localStorage.getItem("skrivkompassen")||localStorage.getItem("skrivtrappan"))||"null"); if(d){ state=Object.assign(state,d); state.set=Object.assign({size:"1",tint:"std",air:"0",len:"1",pics:"0",focus:false},d.set||{});} }catch(e){} }
+function save(){ try{ localStorage.setItem("skrivkompassen",JSON.stringify(state)); localStorage.removeItem("skrivtrappan"); }catch(e){} }
+const words = t => ((t||"").trim().match(/\S+/g)||[]).length;
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const texts = () => { const d = state.texts[state.type] ||= {topic:"",parts:[],plan:[]}; d.plan ||= []; d.parts ||= []; return d; };
+const LEN = {"0":.6,"1":1,"2":1.5};
+const goalW = w => Math.max(10, Math.round(w*LEN[state.set.len]/5)*5);
+
+/* uppläsning */
+const canSpeak = "speechSynthesis" in window;
+let svVoice=null;
+/* röster som körs på datorn väljs först, så att texten inte skickas till någon tjänst för uppläsning */
+function pickVoice(){ try{ const v=speechSynthesis.getVoices().filter(x=>/^sv/i.test(x.lang)); svVoice=v.find(x=>x.localService)||v[0]||null; }catch(e){} }
+if(canSpeak){ pickVoice(); try{ speechSynthesis.onvoiceschanged=pickVoice; }catch(e){} }
+function speak(text){
+  if(!canSpeak) return;
+  try{ speechSynthesis.cancel(); if(!text.trim()) return;
+    const u=new SpeechSynthesisUtterance(text); u.lang="sv-SE"; u.rate=.9; if(svVoice) u.voice=svVoice; speechSynthesis.speak(u);
+  }catch(e){}
+}
+const stopSpeak = () => { try{ canSpeak && speechSynthesis.cancel(); }catch(e){} };
+const sayBtn = (id,label) => canSpeak ? `<button class="mini" id="${id}" title="Läs upp">${pics()?svg("hogtalare"):"🔊"} ${label}</button>` : "";
+
+/* inställningar */
+function applySet(){
+  root.dataset.size=state.set.size; root.dataset.air=state.set.air;
+  if(state.set.tint==="std") delete root.dataset.tint; else root.dataset.tint=state.set.tint;
+}
+function renderSettings(){
+  const segs=[
+    ["pics","Bildstöd",[["0","Utan"],["1","Med"]]],
+    ["size","Textstorlek",[["1","Normal"],["2","Större"],["3","Störst"]]],
+    ["tint","Bakgrund",[["std","Vit"],["bla","Ljusblå"],["gul","Ljusgul"]]],
+    ["air","Radavstånd",[["0","Normalt"],["1","Luftigt"]]],
+    ["len","Textlängd",[["0","Kort"],["1","Mellan"],["2","Lång"]]]
+  ];
+  $("#setrow").innerHTML=segs.map(([k,l,o])=>`<div class="seg"><span class="label">${l}</span><div class="opts">${
+    o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${state.set[k]===v}">${t}</button>`).join("")}</div></div>`).join("");
+  $("#setrow").querySelectorAll("button").forEach(b=>b.onclick=()=>{state.set[b.dataset.k]=b.dataset.v; save(); applySet(); renderSettings(); renderTypes(); if(state.type) render();});
+}
+
+function renderTypes(){
+  $("#groups").innerHTML=GROUPS.map(g=>`<section><div class="label">${g.name}</div><div class="types">${
+    g.types.map(k=>{const v=TYPES[k]; return `<button class="type ${pics()?"haspic":""}" data-k="${k}" aria-pressed="${state.type===k}">${pic(TYPE_IC[k],"ic big")}<span><b>${v.name}</b><small>${v.sub}</small></span></button>`;}).join("")}</div></section>`).join("");
+  $("#groups").querySelectorAll(".type").forEach(b=>b.onclick=()=>{
+    stopSpeak(); state.type=b.dataset.k; state.step=0; save(); renderTypes(); render();
+    $("#work").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+
+/* steg: 0 = Planera, 1..n = delar, n+1 = Hela texten */
+function render(){
+  if(!state.type){ $("#work").hidden=true; return; }
+  $("#work").hidden=false;
+  const T=TYPES[state.type], P=T.parts, d=texts(), n=P.length;
+  if(state.step>n+1) state.step=0;
+  const planDone = d.plan.some(x=>(x||"").trim());
+  $("#steps").innerHTML =
+    `<button class="step ${state.step===0?'cur':''} ${planDone?'done':''}" data-i="0"><span class="n">${pic("penna")}Plan</span>Stödord</button>` +
+    P.map((p,i)=>`<button class="step ${state.step===i+1?'cur':''} ${words(d.parts[i])>0?'done':''}" data-i="${i+1}" ${state.step===i+1?'aria-current="step"':''}><span class="n">${pics()?partIc(p,i):""}${i+1}</span>${p.t}</button>`).join("") +
+    `<button class="step ${state.step===n+1?'cur':''}" data-i="${n+1}"><span class="n">${pics()?svg("klar"):"✓"}</span>Hela texten</button>`;
+  $("#steps").querySelectorAll(".step").forEach(b=>b.onclick=()=>{stopSpeak(); state.step=+b.dataset.i; save(); render();});
+  if(state.step===0) renderPlan(T,d); else if(state.step===n+1) renderFinal(T,d); else renderStep(T,d,state.step-1);
+}
+
+function go(i){ stopSpeak(); state.step=i; save(); render(); window.scrollTo({top:$("#work").offsetTop-10,behavior:"smooth"}); }
+
+function renderPlan(T,d){
+  $("#stage").innerHTML=`
+  <section class="sheet">
+    <div class="topline"><div class="label">Steg 0 · ${T.name}</div><div class="tools">${sayBtn("say","Läs upp")}</div></div>
+    <h2 class="phead" style="font-size:1.55rem;margin-top:4px">${pics()?`<span class="pbadge">${svg("penna")}</span>`:""}Planera med stödord</h2>
+    <p class="goal">Skriv bara några ord till varje del. Inga hela meningar behövs. Du får ändra sen.</p>
+    <label class="label" for="topic">Rubrik eller ämne</label>
+    <input type="text" id="topic" placeholder="Vad ska texten handla om?" value="${esc(d.topic||"")}">
+    <div class="plan">${T.parts.map((p,i)=>`<div><label for="p${i}">${pics()?partIc(p,i)+" ":""}${i+1}. ${p.t}<small>${p.goal}</small></label>
+      <input type="text" id="p${i}" data-i="${i}" value="${esc(d.plan[i]||"")}" placeholder="stödord …"></div>`).join("")}</div>
+    <div class="nav"><span></span><button class="btn primary" id="next">Börja skriva del 1 →</button></div>
+    <p class="hint">Vill du hoppa över planeringen? Det går bra – tryck på Börja skriva.</p>
+  </section>`;
+  $("#topic").oninput=e=>{d.topic=e.target.value; save();};
+  document.querySelectorAll(".plan input").forEach(inp=>inp.oninput=()=>{d.plan[+inp.dataset.i]=inp.value; save();
+    $("#steps .step").classList.toggle("done", d.plan.some(x=>(x||"").trim()));});
+  $("#next").onclick=()=>go(1);
+  const s=$("#say"); if(s) s.onclick=()=>speak("Planera med stödord. Skriv bara några ord till varje del. "+T.parts.map((p,i)=>(i+1)+". "+p.t+". "+p.goal).join(" "));
+}
+
+let timer=null, left=300, total=300;
+function renderStep(T,d,i){
+  const p=T.parts[i], gw=goalW(p.w), focus=state.set.focus, last=i===T.parts.length-1;
+  const plan=(d.plan[i]||"").trim();
+  $("#stage").innerHTML=`
+  <div class="grid ${focus?'focus':''}">
+    <section class="sheet">
+      <div class="topline">
+        <div class="label">Del ${i+1} av ${T.parts.length} · ${T.name}</div>
+        <div class="tools">${sayBtn("sayTask","Läs uppgiften")}${sayBtn("sayMine","Läs min text")}
+          <button class="mini" id="focus" aria-pressed="${focus}">${focus?'Visa stöd':'Fokusläge'}</button></div>
+      </div>
+      <h2 class="phead" style="font-size:1.55rem;margin-top:4px">${pics()?`<span class="pbadge">${partIc(p,i)}</span>`:""}${p.t}</h2>
+      <p class="goal">${p.goal}</p>
+      ${plan?`<div class="plan-hint"><b>Dina stödord:</b> ${esc(plan)}</div>`:""}
+      ${focus?`<ol class="qlist" style="margin-bottom:12px">${p.q.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}
+      <textarea id="txt" aria-label="${esc(p.t)}" spellcheck="true" placeholder="Börja skriva här. Fastnar du? Tryck på en meningsstartare.">${esc(d.parts[i]||"")}</textarea>
+      <div class="meter"><span id="wc">0 ord</span><div class="bar"><i id="bar"></i></div><span>sikta på ca ${gw}</span></div>
+      <div class="praise" id="praise" aria-live="polite"></div>
+      <div class="nav">
+        <button class="btn ghost" id="prev">← Tillbaka</button>
+        <button class="btn primary" id="next">${last?'Se hela texten →':'Nästa del →'}</button>
+      </div>
+    </section>
+    <aside class="help">
+      <div class="sheet">
+        <div class="label">${pic("fraga")}Svara på frågorna</div>
+        <ul class="qlist">${p.q.map((x,k)=>`<li><label><input type="checkbox" id="q${i}_${k}">${x}</label></li>`).join("")}</ul>
+      </div>
+      <div class="sheet">
+        <div class="label">${pic("penna")}Meningsstartare</div>
+        <div class="chips">${p.s.map(x=>`<button class="chip" data-s="${esc(x)}">${esc(x.trim())}…</button>`).join("")}</div>
+        <div class="label" style="margin-top:12px">${pic("lank")}Bra ord att binda ihop med</div>
+        <div class="chips">${T.bind.map(x=>`<button class="chip word" data-s="${esc(x)} ">${esc(x)}</button>`).join("")}</div>
+        <p class="hint">Tryck så hamnar orden där du skriver.</p>
+      </div>
+      <details class="ex"><summary>${pic("ora")}Så kan det låta</summary><p>${esc(p.ex).replace(/\n/g,"<br>")}</p>${canSpeak?`<button class="mini" id="sayEx" style="margin-top:8px">🔊 Läs upp exemplet</button>`:""}</details>
+      <div class="sheet">
+        <div class="label">${pic("klocka")}Fokustid</div>
+        <div class="sprint">
+          <span class="clock" id="clock"></span>
+          <select id="mins" aria-label="Antal minuter"><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option></select>
+          <button class="btn" id="sprint">Starta</button>
+        </div>
+        <p class="hint">Skriv utan att stanna. Rätta inte nu – det gör du sen.</p>
+      </div>
+    </aside>
+  </div>`;
+  const ta=$("#txt");
+  const upd=()=>{ d.parts[i]=ta.value; const w=words(ta.value); $("#wc").textContent=w+" ord";
+    const pct=Math.min(100,w/gw*100); $("#bar").style.width=pct+"%"; $("#bar").classList.toggle("full",pct>=100);
+    $("#praise").textContent = pct>=100 ? "Bra jobbat! Den här delen är klar." : pct>=50 ? "Halvvägs – fortsätt!" : "";
+    const st=$("#steps .step.cur"); if(st) st.classList.toggle("done",w>0); save(); };
+  ta.oninput=upd; upd();
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    const s=c.dataset.s, a=ta.selectionStart, v=ta.value, pre=v.slice(0,a);
+    const sep = pre && !/\s$/.test(pre) ? " " : "";
+    ta.value=pre+sep+s+v.slice(ta.selectionEnd); const pos=(pre+sep+s).length;
+    ta.focus(); ta.setSelectionRange(pos,pos); upd();
+  });
+  $("#prev").onclick=()=>go(i);
+  $("#next").onclick=()=>go(i+2);
+  $("#focus").onclick=()=>{state.set.focus=!state.set.focus; save(); render();};
+  const st=$("#sayTask"); if(st) st.onclick=()=>speak(p.t+". "+p.goal+" "+p.q.join(" "));
+  const sm=$("#sayMine"); if(sm) sm.onclick=()=>speak(ta.value||"Du har inte skrivit något än.");
+  const se=$("#sayEx"); if(se) se.onclick=()=>speak(p.ex);
+  // fokustid
+  const mins=$("#mins"); if(!timer){ mins.value=String(total/60); }
+  const show=()=>{ $("#clock").textContent = left<=0 ? "Klart!" : Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+    $("#clock").classList.toggle("run",!!timer); $("#sprint").textContent = timer?"Pausa":(left>0&&left<total?"Fortsätt":"Starta"); };
+  mins.onchange=()=>{ if(timer) return; total=+mins.value*60; left=total; show(); };
+  $("#sprint").onclick=()=>{
+    if(timer){clearInterval(timer); timer=null; show(); return;}
+    if(left<=0) left=total;
+    timer=setInterval(()=>{ left--; if(left<=0){clearInterval(timer); timer=null; left=0;} const c=$("#clock"); if(c) show(); },1000);
+    show(); ta.focus();
+  };
+  show();
+}
+
+function renderFinal(T,d){
+  if(timer){clearInterval(timer); timer=null; left=total;}
+  const tot=d.parts.reduce((a,t)=>a+words(t),0), goal=T.parts.reduce((a,p)=>a+goalW(p.w),0);
+  const body=T.parts.map((p,i)=>(d.parts[i]||"").trim()
+     ? d.parts[i].trim().split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,"<br>")}</p>`).join("")
+     : `<p class="miss">[${p.t} – inte skriven än]</p>`).join("");
+  const plain=(d.topic?d.topic.trim()+"\n\n":"")+T.parts.map((p,i)=>(d.parts[i]||"").trim()).filter(Boolean).join("\n\n");
+  const checks=["Har min text en rubrik?","Börjar varje del på en ny rad (nytt stycke)?",...T.check,"Har jag lyssnat på texten och letat efter fel?","Har jag stor bokstav i början och punkt i slutet av meningarna?"];
+  $("#stage").innerHTML=`
+  <section class="sheet">
+    <div class="topline"><div class="label">${T.name} · ${tot} ord · målet var ca ${goal}</div><div class="tools">${sayBtn("sayAll","Läs upp hela texten")}</div></div>
+    <div class="out">${d.topic?`<h3>${esc(d.topic)}</h3>`:""}${body}</div>
+    <div class="nav">
+      <button class="btn ghost" id="back">← Tillbaka</button>
+      <div class="group">
+        <button class="btn" id="print">Skriv ut</button>
+        <button class="btn" id="dlDoc">Ladda ner för Word</button>
+        <button class="btn" id="dlTxt">Ladda ner som text</button>
+        <button class="btn primary" id="copy">Kopiera texten</button>
+      </div>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <div class="check">
+      <div class="label">Kolla innan du lämnar in</div>
+      ${checks.map((x,k)=>`<label><input type="checkbox" id="fc${k}">${x}</label>`).join("")}
+    </div>
+    <div class="check confirm" id="reset"><button class="btn ghost" id="r1">Börja om med en ny text</button></div>
+  </section>`;
+  $("#back").onclick=()=>go(T.parts.length);
+  const sa=$("#sayAll"); if(sa) sa.onclick=()=>speak(plain||"Du har inte skrivit något än.");
+  $("#copy").onclick=()=>{
+    navigator.clipboard.writeText(plain).then(()=>$("#toast").textContent="Kopierad! Klistra in i ditt dokument.")
+     .catch(()=>{ const r=document.createRange(); r.selectNodeContents($(".out")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("#toast").textContent="Texten är markerad. Kopiera den själv."; });
+  };
+  const fname=(d.topic||T.name).trim().replace(/[^\p{L}\p{N} _-]+/gu,"").replace(/\s+/g," ").slice(0,60)||"Min text";
+  $("#dlTxt").onclick=()=>download(fname+".txt", plain);
+  $("#dlDoc").onclick=()=>{ const paras=T.parts.map((p,i)=>(d.parts[i]||"").trim()).filter(Boolean).flatMap(t=>t.split(/\n\s*\n/));
+    download(fname+".docx", makeDocx(d.topic?d.topic.trim():"", paras)); };
+  $("#print").onclick=()=>window.print();
+  $("#r1").onclick=()=>{
+    $("#reset").innerHTML=`<span>Allt du skrivit i ${T.name.toLowerCase()} raderas.</span><button class="btn" id="ry">Ja, radera</button><button class="btn ghost" id="rn">Avbryt</button>`;
+    $("#rn").onclick=()=>render();
+    $("#ry").onclick=()=>{ delete state.texts[state.type]; state.step=0; save(); render(); };
+  };
+}
+
+/* Nedladdning: i Claudes förhandsvisning via downloads-behörigheten, på en vanlig webbplats som en vanlig fil */
+let dlNs;
+async function download(filename, data){
+  const say=t=>{ const el=$("#toast"); if(el) el.textContent=t; };
+  try{
+    if(dlNs===undefined) dlNs = (window.claude && window.claude.use) ? await window.claude.use("downloads") : null;
+    if(dlNs){ await dlNs.save({filename, data}); say("Filen är sparad. Lämna in den som vanligt."); return; }
+  }catch(e){ if(e && e.code==="declined"){ say("Ingen fil sparades."); return; } }
+  const blob = data instanceof Uint8Array ? new Blob([data]) : new Blob([data],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); say("Filen är nedladdad. Lämna in den som vanligt.");
+}
+/* En enkel Word-fil (.docx) byggs direkt i webbläsaren, utan att texten skickas någonstans */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const w16=v=>[v&255,(v>>8)&255], w32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){ const name=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data);
+    const head=[...w32(0x04034b50),...w16(20),...w16(0x0800),...w16(0),...w16(0),...w16(0x21),...w32(crc),...w32(data.length),...w32(data.length),...w16(name.length),...w16(0)];
+    parts.push(new Uint8Array(head),name,data);
+    central.push(new Uint8Array([...w32(0x02014b50),...w16(20),...w16(20),...w16(0x0800),...w16(0),...w16(0),...w16(0x21),...w32(crc),...w32(data.length),...w32(data.length),...w16(name.length),...w16(0),...w16(0),...w16(0),...w16(0),...w32(0),...w32(off)]),name);
+    off+=head.length+name.length+data.length; }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([...w32(0x06054b50),...w16(0),...w16(0),...w16(files.length),...w16(files.length),...w32(cdSize),...w32(off),...w16(0)]);
+  const all=[...parts,...central,end], out=new Uint8Array(all.reduce((a,b)=>a+b.length,0)); let p=0; for(const b of all){out.set(b,p);p+=b.length} return out;
+}
+function makeDocx(title, paras){
+  const x=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const run=(t,big)=>`<w:r>${big?'<w:rPr><w:b/><w:sz w:val="36"/></w:rPr>':''}${t.split("\n").map((l,i)=>(i?'<w:br/>':'')+`<w:t xml:space="preserve">${x(l)}</w:t>`).join("")}</w:r>`;
+  const body=(title?`<w:p>${run(title,true)}</w:p>`:"")+paras.map(p=>`<w:p>${run(p)}</w:p>`).join("");
+  return zipStore([
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:"word/document.xml",data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr/></w:body></w:document>`}
+  ]);
+}
+
+/* rensa allt som sparats på den här datorn, t.ex. på en delad skoldator */
+$("#integLink").onclick=e=>{ e.preventDefault(); const d=$("#integritet"); d.open=true; d.scrollIntoView({behavior:"smooth",block:"start"}); };
+$("#wipe").onclick=e=>{ const b=e.currentTarget;
+  if(!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Tryck igen för att radera alla texter"; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent="Rensa allt på den här datorn"; } },5000); return; }
+  try{ localStorage.removeItem("skrivkompassen"); localStorage.removeItem("skrivtrappan"); }catch(err){}
+  state={type:null, step:0, texts:{}, set:state.set}; save(); stopSpeak(); renderTypes(); render();
+  delete b.dataset.sure; b.textContent="Allt är raderat"; };
+
+load(); applySet(); renderSettings(); renderTypes(); render();
+</script>
+
+</body></html>
